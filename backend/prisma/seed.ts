@@ -26,7 +26,7 @@ async function main() {
   await prisma.utilisateur.deleteMany({ where: { client: { isNot: null } } });
 
   // Mot de passe de démonstration, stocké haché comme en production
-  const motDePasseHash = await bcrypt.hash("demo1234", 10);
+  const motDePasseHash = await bcrypt.hash("Demo1234", 10);
 
   const clients = [
     { nom: "Dupont", prenom: "Lucas", email: "lucas.dupont@mail.be", telephone: "0470 12 34 56" },
@@ -45,7 +45,26 @@ async function main() {
     });
   }
 
-  console.log("Données de démonstration ajoutées : 10 postes et 5 clients");
+  // Personnel : un administrateur et un employé
+  await prisma.utilisateur.deleteMany({ where: { employe: { isNot: null } } });
+  await prisma.employe.create({
+    data: {
+      role: "ADMIN",
+      utilisateur: {
+        create: { nom: "Admin", prenom: "Pc Bang", email: "admin@pcbang.be", motDePasseHash: await bcrypt.hash("Admin1234", 10) },
+      },
+    },
+  });
+  await prisma.employe.create({
+    data: {
+      role: "EMPLOYE",
+      utilisateur: {
+        create: { nom: "Accueil", prenom: "Sam", email: "employe@pcbang.be", motDePasseHash: await bcrypt.hash("Employe1234", 10) },
+      },
+    },
+  });
+
+  console.log("Données de démonstration ajoutées : 10 postes, 5 clients, 1 administrateur et 1 employé");
 }
 
 main()
