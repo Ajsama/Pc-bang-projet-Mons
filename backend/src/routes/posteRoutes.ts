@@ -3,6 +3,7 @@
 import { Router, Response } from "express";
 import { Prisma, StatutPoste } from "../generated/prisma/client";
 import { PosteRepository } from "../repositories/posteRepository";
+import { autoriser } from "../middlewares/auth";
 
 const router = Router();
 const repo = new PosteRepository();
@@ -26,7 +27,7 @@ function verifierPoste(body: any, partiel = false): string | null {
 }
 
 // Lit l'identifiant dans l'URL ; renvoie null s'il n'est pas valide
-function lireId(param: string): number | null {
+function lireId(param: unknown): number | null {
   const id = Number(param);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
@@ -63,8 +64,8 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST /api/postes : ajouter un poste
-router.post("/", async (req, res) => {
+// POST /api/postes : ajouter un poste (employé ou administrateur)
+router.post("/", autoriser("EMPLOYE", "ADMIN"), async (req, res) => {
   const message = verifierPoste(req.body);
   if (message) return res.status(400).json({ message });
   try {
@@ -75,8 +76,8 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PUT /api/postes/:id : modifier un poste
-router.put("/:id", async (req, res) => {
+// PUT /api/postes/:id : modifier un poste (employé ou administrateur)
+router.put("/:id", autoriser("EMPLOYE", "ADMIN"), async (req, res) => {
   const id = lireId(req.params.id);
   if (id === null) return res.status(400).json({ message: "Identifiant invalide." });
   const message = verifierPoste(req.body, true);
@@ -89,8 +90,8 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// DELETE /api/postes/:id : supprimer un poste (rien à renvoyer : code 204)
-router.delete("/:id", async (req, res) => {
+// DELETE /api/postes/:id : supprimer un poste (administrateur uniquement) (rien à renvoyer : code 204)
+router.delete("/:id", autoriser("ADMIN"), async (req, res) => {
   const id = lireId(req.params.id);
   if (id === null) return res.status(400).json({ message: "Identifiant invalide." });
   try {

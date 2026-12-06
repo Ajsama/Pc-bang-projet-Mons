@@ -3,6 +3,8 @@ import cors from "cors";
 import { prisma } from "./lib/prisma";
 import posteRoutes from "./routes/posteRoutes";
 import clientRoutes from "./routes/clientRoutes";
+import authRoutes from "./routes/authRoutes";
+import { authentifier, autoriser } from "./middlewares/auth";
 
 const app = express();
 
@@ -22,10 +24,13 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-// Routes des postes (CRUD)
-app.use("/api/postes", posteRoutes);
+// Inscription, connexion et profil (publiques, sauf /moi)
+app.use("/api/auth", authRoutes);
 
-// Routes des clients (CRUD)
-app.use("/api/clients", clientRoutes);
+// Routes des postes : il faut être connecté (les droits par action sont dans posteRoutes)
+app.use("/api/postes", authentifier, posteRoutes);
+
+// Routes des clients : réservées au personnel (employé ou administrateur)
+app.use("/api/clients", authentifier, autoriser("EMPLOYE", "ADMIN"), clientRoutes);
 
 export default app;
