@@ -10,6 +10,8 @@ import { Poste, STATUTS } from '../../../models/poste.model';
 export class PosteCardComponent {
   // input : donnée reçue du parent (parent → enfant)
   poste = input.required<Poste>();
+  peutModifier = input(false); // employé ou administrateur
+  peutSupprimer = input(false); // administrateur uniquement
 
   // output : événements envoyés au parent (enfant → parent), avec l'id du poste
   edit = output<number>();

@@ -1,12 +1,23 @@
 <header class="barre">
   <span class="logo">PC Bang <strong>Manager</strong></span>
-  <nav>
-    <!-- routerLink : navigue sans recharger la page ; routerLinkActive : met en évidence la page ouverte -->
-    <a routerLink="/postes" routerLinkActive="actif">Postes</a>
-    <a routerLink="/clients" routerLinkActive="actif">Clients</a>
-    <a class="bientot">Réservations</a>
-    <a class="bientot">Snacks</a>
-  </nav>
+
+  @if (auth.estConnecte()) {
+    <nav>
+      <!-- routerLink : navigue sans recharger la page ; routerLinkActive : met en évidence la page ouverte -->
+      <a routerLink="/postes" routerLinkActive="actif">Postes</a>
+      @if (auth.estPersonnel()) {
+        <a routerLink="/clients" routerLinkActive="actif">Clients</a>
+      }
+      <a class="bientot">Réservations</a>
+      <a class="bientot">Snacks</a>
+    </nav>
+
+    <div class="profil">
+      <span class="nom">{{ auth.utilisateur()!.prenom }} {{ auth.utilisateur()!.nom }}</span>
+      <span class="role {{ auth.utilisateur()!.role }}">{{ libelleRole() }}</span>
+      <button type="button" class="secondaire" (click)="auth.deconnexion()">Déconnexion</button>
+    </div>
+  }
 </header>
 
 <main class="contenu">

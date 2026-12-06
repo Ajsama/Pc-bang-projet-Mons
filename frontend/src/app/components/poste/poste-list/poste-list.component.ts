@@ -1,6 +1,7 @@
 // Liste des postes (composant parent) : le « plan de salle »
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { PosteService } from '../../../services/poste.service';
+import { AuthService } from '../../../services/auth.service';
 import { Poste, STATUTS } from '../../../models/poste.model';
 import { PosteCardComponent } from '../poste-card/poste-card.component';
 import { PosteFormComponent } from '../poste-form/poste-form.component';
@@ -13,6 +14,7 @@ import { PosteFormComponent } from '../poste-form/poste-form.component';
 })
 export class PosteListComponent implements OnInit {
   private posteService = inject(PosteService);
+  auth = inject(AuthService); // pour afficher les boutons selon le rôle
 
   // Signals : variables réactives, l'affichage se met à jour quand elles changent
   postes = signal<Poste[]>([]);
