@@ -58,7 +58,7 @@ createdb -O pcbang pcbang
 
 ```bash
 cd backend
-cp .env.example .env        # puis adapter les valeurs si besoin
+cp .env.example .env        # puis adapter les valeurs (dont JWT_SECRET)
 npm install
 npx prisma migrate dev      # crée les tables
 npx prisma db seed          # ajoute les données de démonstration
@@ -83,11 +83,33 @@ npm start                   # interface sur http://localhost:4200
 | POST | `/api/postes` | Création d'un poste |
 | PUT | `/api/postes/:id` | Modification d'un poste |
 | DELETE | `/api/postes/:id` | Suppression d'un poste |
+| POST | `/api/auth/inscription` | Création d'un compte client (publique) |
+| POST | `/api/auth/connexion` | Connexion : renvoie un jeton JWT (publique) |
+| GET | `/api/auth/moi` | Profil de l'utilisateur connecté |
 | GET | `/api/clients` | Liste des clients |
 | GET | `/api/clients/:id` | Détail d'un client |
 | POST | `/api/clients` | Création d'un client (avec son compte utilisateur) |
 | PUT | `/api/clients/:id` | Modification d'un client |
 | DELETE | `/api/clients/:id` | Suppression d'un client |
+
+### Droits d'accès
+
+| Action | Client | Employé | Administrateur |
+|---|:---:|:---:|:---:|
+| Voir le plan de salle | ✅ | ✅ | ✅ |
+| Ajouter / modifier un poste | | ✅ | ✅ |
+| Supprimer un poste | | | ✅ |
+| Gérer les clients | | ✅ | ✅ |
+
+Toutes les routes sauf `/api/health`, `/api/auth/inscription` et `/api/auth/connexion` demandent l'en-tête `Authorization: Bearer <jeton>`.
+
+### Comptes de démonstration (créés par `npx prisma db seed`)
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Administrateur | admin@pcbang.be | Admin1234 |
+| Employé | employe@pcbang.be | Employe1234 |
+| Client | lucas.dupont@mail.be | Demo1234 |
 
 ## Avancement
 
@@ -97,7 +119,7 @@ npm start                   # interface sur http://localhost:4200
 - [x] Mise en place du front-end (Angular)
 - [x] Gestion des postes : plan de salle + CRUD
 - [x] Gestion des clients : liste, recherche + CRUD (mot de passe provisoire haché avec bcrypt)
-- [ ] Authentification et gestion des rôles
+- [x] Authentification : inscription, connexion (bcrypt + JWT), rôles client / employé / administrateur
 - [ ] Réservations
 - [ ] Check-in, clôture de session et paiement
 - [ ] Catalogue produits et commandes
