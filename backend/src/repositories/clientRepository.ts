@@ -57,11 +57,11 @@ export class ClientRepository {
   }
 
   // Crée l'utilisateur ET le client en une seule requête (création imbriquée)
-  async addClient(dto: ClientCreateDto) {
-    // Le client créé à l'accueil reçoit un mot de passe provisoire aléatoire, stocké HACHÉ (bcrypt).
-    // Il pourra choisir son propre mot de passe quand l'authentification sera en place.
-    const motDePasseProvisoire = randomBytes(8).toString("hex");
-    const motDePasseHash = await bcrypt.hash(motDePasseProvisoire, 10);
+  // - inscription en ligne : le client choisit son mot de passe
+  // - création à l'accueil par un employé : mot de passe provisoire aléatoire
+  // Dans les deux cas, le mot de passe est stocké HACHÉ (bcrypt), jamais en clair.
+  async addClient(dto: ClientCreateDto, motDePasse?: string) {
+    const motDePasseHash = await bcrypt.hash(motDePasse ?? randomBytes(8).toString("hex"), 10);
 
     const client = await this.db.client.create({
       data: {
