@@ -1,0 +1,33 @@
+:host { display: flex; justify-content: center; padding-top: 40px; }
+
+.carte {
+  width: min(400px, 100%);
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-top: 3px solid #a855f7;
+  border-radius: 16px;
+  padding: 28px;
+}
+h1 { margin: 0; font-size: 26px; }
+.sous-titre { margin: 6px 0 20px; color: var(--texte-secondaire); }
+
+form { display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texte-secondaire); }
+label input { min-width: 0; }
+button[type='submit'] { margin-top: 6px; padding: 10px; font-size: 15px; }
+
+.lien { margin: 18px 0 0; text-align: center; color: var(--texte-secondaire); font-size: 14px; }
+.lien a { color: #d8b4fe; }
+
+.erreur {
+  background: #451a1a;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ligne label { min-width: 0; }
+.facultatif, .aide { font-size: 12px; opacity: 0.75; }

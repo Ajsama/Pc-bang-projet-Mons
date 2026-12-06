@@ -1,0 +1,42 @@
+<section class="carte">
+  <h1>Créer un compte</h1>
+  <p class="sous-titre">Inscris-toi pour réserver un poste.</p>
+
+  @if (erreur()) {
+    <p class="erreur">{{ erreur() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="ligne">
+      <label>
+        Prénom
+        <input type="text" formControlName="prenom" maxlength="50" autocomplete="given-name" />
+      </label>
+      <label>
+        Nom
+        <input type="text" formControlName="nom" maxlength="50" autocomplete="family-name" />
+      </label>
+    </div>
+    <label>
+      E-mail
+      <input type="email" formControlName="email" autocomplete="email" />
+    </label>
+    <label>
+      <span>Téléphone <span class="facultatif">(facultatif)</span></span>
+      <input type="tel" formControlName="telephone" placeholder="0470 12 34 56" autocomplete="tel" />
+    </label>
+    <label>
+      <span>Mot de passe <span class="aide">(8 caractères minimum, avec une lettre et un chiffre)</span></span>
+      <input type="password" formControlName="motDePasse" autocomplete="new-password" />
+    </label>
+    <label>
+      Confirmer le mot de passe
+      <input type="password" formControlName="confirmation" autocomplete="new-password" />
+    </label>
+    <button type="submit" [disabled]="form.invalid || enCours()">
+      {{ enCours() ? 'Création…' : 'Créer mon compte' }}
+    </button>
+  </form>
+
+  <p class="lien">Déjà un compte ? <a routerLink="/connexion">Se connecter</a></p>
+</section>
