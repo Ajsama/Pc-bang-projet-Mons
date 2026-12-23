@@ -1,10 +1,12 @@
-// Données de démonstration : remplit les tables des postes et des clients
+// Données de démonstration : remplit les tables des postes, des clients, du personnel et des réservations
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/prisma";
 
 async function main() {
-  // On vide la table pour pouvoir relancer le seed plusieurs fois
+  // On vide les tables pour pouvoir relancer le seed plusieurs fois
+  // (les réservations d'abord : un poste qui a des réservations ne peut pas être supprimé)
+  await prisma.reservation.deleteMany();
   await prisma.poste.deleteMany();
 
   await prisma.poste.createMany({
@@ -64,7 +66,37 @@ async function main() {
     },
   });
 
-  console.log("Données de démonstration ajoutées : 10 postes, 5 clients, 1 administrateur et 1 employé");
+  // Réservations de démo : demain et après-demain
+  const demain14h = new Date();
+  demain14h.setDate(demain14h.getDate() + 1);
+  demain14h.setHours(14, 0, 0, 0);
+
+  const demain18h = new Date(demain14h);
+  demain18h.setHours(18);
+
+  const apresDemain15h = new Date(demain14h);
+  apresDemain15h.setDate(apresDemain15h.getDate() + 1);
+  apresDemain15h.setHours(15);
+
+  const heure = 60 * 60 * 1000; // une heure en millisecondes
+
+  const lucas = await prisma.utilisateur.findUniqueOrThrow({ where: { email: "lucas.dupont@mail.be" } });
+  const emma = await prisma.utilisateur.findUniqueOrThrow({ where: { email: "emma.martin@mail.be" } });
+  const noah = await prisma.utilisateur.findUniqueOrThrow({ where: { email: "noah.lambert@mail.be" } });
+
+  const pc1 = await prisma.poste.findUniqueOrThrow({ where: { numero: 1 } });
+  const pc7 = await prisma.poste.findUniqueOrThrow({ where: { numero: 7 } });
+  const pc9 = await prisma.poste.findUniqueOrThrow({ where: { numero: 9 } });
+
+  await prisma.reservation.createMany({
+    data: [
+      { clientId: lucas.id, posteId: pc7.id, dateDebut: demain14h, dateFin: new Date(demain14h.getTime() + 3 * heure) },
+      { clientId: emma.id, posteId: pc1.id, dateDebut: demain18h, dateFin: new Date(demain18h.getTime() + 2 * heure) },
+      { clientId: noah.id, posteId: pc9.id, dateDebut: apresDemain15h, dateFin: new Date(apresDemain15h.getTime() + 4 * heure) },
+    ],
+  });
+
+  console.log("Données de démonstration ajoutées : 10 postes, 5 clients, 1 administrateur, 1 employé et 3 réservations");
 }
 
 main()
