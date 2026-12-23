@@ -4,6 +4,7 @@ import { prisma } from "./lib/prisma";
 import posteRoutes from "./routes/posteRoutes";
 import clientRoutes from "./routes/clientRoutes";
 import authRoutes from "./routes/authRoutes";
+import reservationRoutes from "./routes/reservationRoutes";
 import { authentifier, autoriser } from "./middlewares/auth";
 
 const app = express();
@@ -32,5 +33,8 @@ app.use("/api/postes", authentifier, posteRoutes);
 
 // Routes des clients : réservées au personnel (employé ou administrateur)
 app.use("/api/clients", authentifier, autoriser("EMPLOYE", "ADMIN"), clientRoutes);
+
+// Routes des réservations : il faut être connecté (client ou personnel, les droits sont vérifiés dans les routes)
+app.use("/api/reservations", authentifier, reservationRoutes);
 
 export default app;

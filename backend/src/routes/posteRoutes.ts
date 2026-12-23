@@ -37,6 +37,8 @@ function gererErreur(erreur: unknown, res: Response) {
   if (erreur instanceof Prisma.PrismaClientKnownRequestError) {
     if (erreur.code === "P2002") return res.status(409).json({ message: "Ce numéro de poste existe déjà." });
     if (erreur.code === "P2025") return res.status(404).json({ message: "Poste introuvable." });
+    // P2003 : le poste est encore utilisé par des réservations (clé étrangère)
+    if (erreur.code === "P2003") return res.status(409).json({ message: "Ce poste a des réservations : il ne peut pas être supprimé." });
   }
   console.error(erreur);
   res.status(500).json({ message: "Erreur serveur." });
