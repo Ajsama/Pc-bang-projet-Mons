@@ -35,8 +35,10 @@ export class ReservationCardComponent {
   // Prix estimé = tarif horaire du poste x durée
   prix = computed(() => (Number(this.reservation().poste.tarifHoraire) * this.duree()).toFixed(2));
 
-  // Seule une réservation confirmée peut encore être annulée
-  annulable = computed(() => this.reservation().statut === 'CONFIRMEE');
+  // On peut annuler seulement une réservation confirmée qui n'est pas encore passée
+  annulable = computed(
+    () => this.reservation().statut === 'CONFIRMEE' && new Date(this.reservation().dateFin) > new Date(),
+  );
 
   private heure(date: string) {
     return new Date(date).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });

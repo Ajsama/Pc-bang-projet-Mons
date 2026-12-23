@@ -122,7 +122,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PATCH /api/reservations/:id/annuler : annuler une réservation qui n'a pas encore commencé
+// PATCH /api/reservations/:id/annuler : annuler une réservation confirmée qui n'est pas encore passée
 router.patch("/:id/annuler", async (req, res) => {
   const utilisateur = res.locals.utilisateur as JetonContenu;
   const id = lireId(req.params.id);
@@ -138,6 +138,9 @@ router.patch("/:id/annuler", async (req, res) => {
     }
     if (reservation.statut !== "CONFIRMEE") {
       return res.status(409).json({ message: "Seule une réservation confirmée peut être annulée." });
+    }
+    if (reservation.dateFin < new Date()) {
+      return res.status(409).json({ message: "Cette réservation est déjà passée." });
     }
 
     res.json(await repo.annulerReservation(id));
