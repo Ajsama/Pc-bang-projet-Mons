@@ -91,6 +91,10 @@ npm start                   # interface sur http://localhost:4200
 | POST | `/api/clients` | Création d'un client (avec son compte utilisateur) |
 | PUT | `/api/clients/:id` | Modification d'un client |
 | DELETE | `/api/clients/:id` | Suppression d'un client |
+| GET | `/api/reservations` | Réservations (le client voit les siennes, le personnel voit tout) |
+| GET | `/api/reservations/postes-libres?debut=...&fin=...` | Postes libres sur un créneau |
+| POST | `/api/reservations` | Réserver un poste |
+| PATCH | `/api/reservations/:id/annuler` | Annuler une réservation confirmée |
 
 ### Droits d'accès
 
@@ -100,6 +104,8 @@ npm start                   # interface sur http://localhost:4200
 | Ajouter / modifier un poste | | ✅ | ✅ |
 | Supprimer un poste | | | ✅ |
 | Gérer les clients | | ✅ | ✅ |
+| Réserver un poste / annuler ses réservations | ✅ | ✅ | ✅ |
+| Voir toutes les réservations, réserver pour un client | | ✅ | ✅ |
 
 Toutes les routes sauf `/api/health`, `/api/auth/inscription` et `/api/auth/connexion` demandent l'en-tête `Authorization: Bearer <jeton>`.
 
@@ -120,7 +126,7 @@ Toutes les routes sauf `/api/health`, `/api/auth/inscription` et `/api/auth/conn
 - [x] Gestion des postes : plan de salle + CRUD
 - [x] Gestion des clients : liste, recherche + CRUD (mot de passe provisoire haché avec bcrypt)
 - [x] Authentification : inscription, connexion (bcrypt + JWT), rôles client / employé / administrateur
-- [ ] Réservations
+- [x] Réservations : postes libres sur un créneau, réservation sans chevauchement, annulation
 - [ ] Check-in, clôture de session et paiement
 - [ ] Catalogue produits et commandes
 - [ ] Abonnements
