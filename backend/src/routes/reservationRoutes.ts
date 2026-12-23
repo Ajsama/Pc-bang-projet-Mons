@@ -113,16 +113,10 @@ router.post("/", async (req, res) => {
     const client = await clientRepo.getClientById(clientId);
     if (!client) return res.status(404).json({ message: "Client introuvable." });
 
-    if (await repo.posteDejaReserve(posteId, debut!, fin!)) {
-      return res.status(409).json({ message: "Ce poste est déjà réservé sur ce créneau." });
-    }
-    if (await repo.clientDejaReserve(clientId, debut!, fin!)) {
-      return res.status(409).json({ message: "Ce client a déjà une réservation sur ce créneau." });
-    }
-
-    // 4) Tout est bon : on enregistre
-    const reservation = await repo.addReservation({ clientId, posteId, dateDebut: debut!, dateFin: fin! });
-    res.status(201).json(reservation);
+    // 4) On enregistre (le repository vérifie que le poste et le client sont libres sur ce créneau)
+    const resultat = await repo.addReservation({ clientId, posteId, dateDebut: debut!, dateFin: fin! });
+    if (resultat.erreur) return res.status(409).json({ message: resultat.erreur });
+    res.status(201).json(resultat.reservation);
   } catch (erreur) {
     gererErreur(erreur, res);
   }

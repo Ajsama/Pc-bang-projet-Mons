@@ -55,25 +55,35 @@ export class ReservationRepository {
     });
   }
 
-  // Est-ce que ce poste est déjà réservé sur ce créneau ?
-  async posteDejaReserve(posteId: number, debut: Date, fin: Date) {
-    const nombre = await this.db.reservation.count({
-      where: { posteId: posteId, ...surLeCreneau(debut, fin) },
-    });
-    return nombre > 0;
-  }
-
-  // Est-ce que ce client a déjà une réservation sur ce créneau ? (il ne peut pas être sur 2 PC en même temps)
-  async clientDejaReserve(clientId: number, debut: Date, fin: Date) {
-    const nombre = await this.db.reservation.count({
-      where: { clientId: clientId, ...surLeCreneau(debut, fin) },
-    });
-    return nombre > 0;
-  }
-
-  // INSERT INTO reservation (...) VALUES (...)
+  // Réserve un poste, sans risque de double réservation.
+  // Tout se passe dans une transaction, et on verrouille d'abord la ligne du poste et celle du client (FOR UPDATE) :
+  // si deux personnes réservent le même poste en même temps, la deuxième attend que la première ait fini,
+  // et la vérification juste après voit alors que le poste est pris.
+  // Renvoie la réservation créée, ou un message d'erreur.
   async addReservation(dto: ReservationCreateDto) {
-    return this.db.reservation.create({ data: dto, include: AVEC_DETAILS });
+    return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM poste WHERE id = ${dto.posteId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id_utilisateur FROM client WHERE id_utilisateur = ${dto.clientId} FOR UPDATE`;
+
+      // Le poste est-il déjà réservé sur ce créneau ?
+      const reservationsPoste = await tx.reservation.count({
+        where: { posteId: dto.posteId, ...surLeCreneau(dto.dateDebut, dto.dateFin) },
+      });
+      if (reservationsPoste > 0) {
+        return { reservation: null, erreur: "Ce poste est déjà réservé sur ce créneau." };
+      }
+
+      // Le client a-t-il déjà un autre poste sur ce créneau ? (il ne peut pas être sur 2 PC en même temps)
+      const reservationsClient = await tx.reservation.count({
+        where: { clientId: dto.clientId, ...surLeCreneau(dto.dateDebut, dto.dateFin) },
+      });
+      if (reservationsClient > 0) {
+        return { reservation: null, erreur: "Ce client a déjà une réservation sur ce créneau." };
+      }
+
+      const reservation = await tx.reservation.create({ data: dto, include: AVEC_DETAILS });
+      return { reservation: reservation, erreur: null };
+    });
   }
 
   // Annuler = on change juste le statut, on garde la ligne pour l'historique
