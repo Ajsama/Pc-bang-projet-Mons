@@ -29,7 +29,7 @@ Projet réalisé dans le cadre du cours de **Projet d'intégration de développe
 │       ├── components/   composants (liste, carte, formulaire)
 │       ├── services/     appels à l'API
 │       └── models/       types de données (DTO)
-└── docs/       Dossier d'analyse, rapports hebdomadaires
+└── docs/       Dossier d'analyse et de conception, scripts SQL
 ```
 
 ## Trajet d'une action
@@ -63,6 +63,22 @@ npm install
 npx prisma migrate dev      # crée les tables
 npx prisma db seed          # ajoute les données de démonstration
 npm run dev                 # API sur http://localhost:3000
+```
+
+Variables d'environnement (fichier `backend/.env`) :
+
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port de l'API (3000 par défaut) |
+| `FRONTEND_URL` | Adresse de l'interface autorisée à appeler l'API |
+| `DATABASE_URL` | Connexion à PostgreSQL |
+| `JWT_SECRET` | Clé secrète qui signe les jetons de connexion |
+
+Il est aussi possible de recréer la base sans Prisma, sur une base vide, avec les scripts SQL :
+
+```bash
+psql -d pcbang -f docs/sql/01_structure.sql
+psql -d pcbang -f docs/sql/02_donnees_demo.sql
 ```
 
 ### 3. Front-end
