@@ -1,0 +1,42 @@
+/* Couleur associée à chaque statut */
+.CONFIRMEE { --couleur: #a855f7; }
+.EN_COURS { --couleur: #22c55e; }
+.TERMINEE { --couleur: #6b7280; }
+.ANNULEE { --couleur: #ef4444; }
+
+.carte {
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.carte.ANNULEE, .carte.TERMINEE { opacity: 0.6; }
+
+/* Le poste réservé, dans un petit « écran » éclairé comme sur le plan de salle */
+.poste {
+  width: 84px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid var(--couleur);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--couleur) 30%, transparent), transparent 75%), #0b0d13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.numero { font-weight: 800; color: var(--couleur); }
+.type { font-size: 10px; color: var(--texte-secondaire); text-transform: uppercase; letter-spacing: 1px; }
+
+.details { flex: 1; min-width: 0; }
+.details p { margin: 0; }
+.jour { font-weight: 700; text-transform: capitalize; }
+.horaire { font-size: 15px; }
+.meta, .client { font-size: 13px; color: var(--texte-secondaire); margin-top: 2px !important; }
+
+.droite { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.statut { font-size: 12px; font-weight: 700; color: var(--couleur); }
+.droite button { padding: 6px 12px; font-size: 13px; }

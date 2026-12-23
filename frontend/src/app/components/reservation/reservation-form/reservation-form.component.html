@@ -1,0 +1,70 @@
+<div class="fond" (click)="annuler.emit()"></div>
+
+<section class="fenetre">
+  <h2>Réserver un poste</h2>
+
+  @if (erreur()) {
+    <p class="erreur">{{ erreur() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    @if (auth.estPersonnel()) {
+      <label>
+        Client
+        <select formControlName="clientId">
+          <option [ngValue]="0" disabled>Choisir un client…</option>
+          @for (client of clients(); track client.id) {
+            <option [ngValue]="client.id">{{ client.prenom }} {{ client.nom }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <div class="ligne">
+      <label>
+        Jour
+        <input type="date" formControlName="date" [min]="aujourdhui" (change)="reinitialiserPostes()" />
+      </label>
+      <label>
+        Heure
+        <input type="time" formControlName="heure" step="1800" (change)="reinitialiserPostes()" />
+      </label>
+      <label>
+        Durée
+        <select formControlName="duree" (change)="reinitialiserPostes()">
+          @for (d of durees; track d) {
+            <option [ngValue]="d">{{ d }} h</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <button type="button" class="secondaire" (click)="chercherPostes()" [disabled]="form.invalid">
+      Voir les postes libres
+    </button>
+
+    @if (postesLibres(); as postes) {
+      <div class="postes">
+        @for (poste of postes; track poste.id) {
+          <button
+            type="button"
+            class="poste"
+            [class.choisi]="posteChoisi()?.id === poste.id"
+            (click)="posteChoisi.set(poste)"
+          >
+            <strong>PC {{ poste.numero }}</strong>
+            <span>{{ poste.type }}</span>
+            <span>{{ prixEstime(poste) }} €</span>
+          </button>
+        } @empty {
+          <p class="vide">Aucun poste libre sur ce créneau.</p>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <button type="button" class="secondaire" (click)="annuler.emit()">Annuler</button>
+      <button type="submit" [disabled]="form.invalid || !posteChoisi()">Réserver</button>
+    </div>
+  </form>
+</section>

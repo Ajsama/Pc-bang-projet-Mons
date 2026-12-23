@@ -1,0 +1,22 @@
+<article class="carte {{ reservation().statut }}">
+  <div class="poste">
+    <span class="numero">PC {{ reservation().poste.numero }}</span>
+    <span class="type">{{ reservation().poste.type }}</span>
+  </div>
+
+  <div class="details">
+    <p class="jour">{{ jour() }}</p>
+    <p class="horaire">{{ horaire() }}</p>
+    <p class="meta">{{ duree() }} h pour {{ prix() }} €</p>
+    @if (afficherClient()) {
+      <p class="client">{{ reservation().client.utilisateur.prenom }} {{ reservation().client.utilisateur.nom }}</p>
+    }
+  </div>
+
+  <div class="droite">
+    <span class="statut">{{ libelleStatut() }}</span>
+    @if (annulable()) {
+      <button type="button" class="danger" (click)="annuler.emit(reservation().id)">Annuler</button>
+    }
+  </div>
+</article>

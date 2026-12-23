@@ -1,0 +1,37 @@
+<section class="entete">
+  <div>
+    <h1>{{ auth.estPersonnel() ? 'Réservations' : 'Mes réservations' }}</h1>
+    <p class="sous-titre">{{ aVenir().length }} réservation(s) à venir</p>
+  </div>
+  <button type="button" (click)="afficherFormulaire.set(true)">+ Réserver un poste</button>
+</section>
+
+@if (erreur()) {
+  <p class="erreur">{{ erreur() }}</p>
+}
+
+<h2>À venir</h2>
+<section class="liste">
+  @for (reservation of aVenir(); track reservation.id) {
+    <app-reservation-card
+      [reservation]="reservation"
+      [afficherClient]="auth.estPersonnel()"
+      (annuler)="annulerReservation($event)"
+    />
+  } @empty {
+    <p class="vide">Aucune réservation à venir.</p>
+  }
+</section>
+
+@if (historique().length > 0) {
+  <h2>Historique</h2>
+  <section class="liste">
+    @for (reservation of historique(); track reservation.id) {
+      <app-reservation-card [reservation]="reservation" [afficherClient]="auth.estPersonnel()" />
+    }
+  </section>
+}
+
+@if (afficherFormulaire()) {
+  <app-reservation-form (sauvegarde)="onSauvegarde()" (annuler)="afficherFormulaire.set(false)" />
+}
