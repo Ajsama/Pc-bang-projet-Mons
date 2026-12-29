@@ -12,19 +12,22 @@ export interface ClientCreateDto {
 }
 export type ClientUpdateDto = Partial<ClientCreateDto>;
 
-// Un client EST un utilisateur (héritage) : on ramène aussi ses infos d'utilisateur.
-// « select » choisit les champs renvoyés : le mot de passe haché ne sort JAMAIS de l'API.
+// Un client est aussi un utilisateur : on va chercher ses infos dans les deux tables.
+// « select » choisit les champs : le mot de passe haché n'est jamais renvoyé.
 const AVEC_UTILISATEUR = {
   utilisateur: { select: { nom: true, prenom: true, email: true, createdAt: true } },
-} as const;
+};
 
-// Transforme le résultat Prisma (client + utilisateur imbriqué) en un objet simple pour l'interface
-function versClient(c: {
+// Ce que Prisma renvoie : le client, avec son utilisateur à l'intérieur
+interface ClientAvecUtilisateur {
   utilisateurId: number;
   telephone: string | null;
   dateFinAbonnement: Date | null;
   utilisateur: { nom: string; prenom: string; email: string; createdAt: Date };
-}) {
+}
+
+// Met les infos des deux tables dans un seul objet, plus facile à utiliser dans l'interface
+function versClient(c: ClientAvecUtilisateur) {
   return {
     id: c.utilisateurId,
     nom: c.utilisateur.nom,
@@ -48,26 +51,27 @@ export class ClientRepository {
     return clients.map(versClient);
   }
 
+  // Un seul client, ou null s'il n'existe pas
   async getClientById(id: number) {
     const client = await this.db.client.findUnique({
       where: { utilisateurId: id },
       include: AVEC_UTILISATEUR,
     });
-    return client ? versClient(client) : null;
+    if (!client) return null;
+    return versClient(client);
   }
 
-  // Crée l'utilisateur ET le client en une seule requête (création imbriquée)
-  // - inscription en ligne : le client choisit son mot de passe
-  // - création à l'accueil par un employé : mot de passe provisoire aléatoire
-  // Dans les deux cas, le mot de passe est stocké HACHÉ (bcrypt), jamais en clair.
+  // Crée l'utilisateur et le client en une seule fois.
+  // Si aucun mot de passe n'est donné (client créé par un employé), on en invente un provisoire.
   async addClient(dto: ClientCreateDto, motDePasse?: string) {
-    const motDePasseHash = await bcrypt.hash(motDePasse ?? randomBytes(8).toString("hex"), 10);
+    const motDePasseChoisi = motDePasse ?? randomBytes(8).toString("hex");
+    const motDePasseHash = await bcrypt.hash(motDePasseChoisi, 10); // jamais stocké en clair
 
     const client = await this.db.client.create({
       data: {
-        telephone: dto.telephone ?? null,
+        telephone: dto.telephone,
         utilisateur: {
-          create: { nom: dto.nom, prenom: dto.prenom, email: dto.email, motDePasseHash },
+          create: { nom: dto.nom, prenom: dto.prenom, email: dto.email, motDePasseHash: motDePasseHash },
         },
       },
       include: AVEC_UTILISATEUR,
@@ -75,7 +79,7 @@ export class ClientRepository {
     return versClient(client);
   }
 
-  // UPDATE client + UPDATE utilisateur
+  // Modifie les deux tables : client et utilisateur
   async updateClient(id: number, dto: ClientUpdateDto) {
     const client = await this.db.client.update({
       where: { utilisateurId: id },

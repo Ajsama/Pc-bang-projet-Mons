@@ -1,3 +1,4 @@
+// Configuration de l'API : sécurité, format JSON et liste des routes
 import express from "express";
 import cors from "cors";
 import { prisma } from "./lib/prisma";

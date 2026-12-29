@@ -5,7 +5,7 @@ import { Prisma } from "../generated/prisma/client";
 import { ClientRepository } from "../repositories/clientRepository";
 import { UtilisateurRepository } from "../repositories/utilisateurRepository";
 import { authentifier, creerJeton, JetonContenu } from "../middlewares/auth";
-import { nettoyer, verifierClient, verifierMotDePasse } from "../utils/validation";
+import { nettoyerClient, verifierClient, verifierMotDePasse } from "../utils/validation";
 
 const router = Router();
 const clients = new ClientRepository();
@@ -13,16 +13,20 @@ const utilisateurs = new UtilisateurRepository();
 
 // POST /api/auth/inscription : un nouveau client crée son compte
 router.post("/inscription", async (req, res) => {
-  const message = verifierClient(req.body) ?? verifierMotDePasse(req.body.motDePasse);
-  if (message) return res.status(400).json({ message });
+  // 1) On vérifie les données
+  const erreurClient = verifierClient(req.body);
+  if (erreurClient) return res.status(400).json({ message: erreurClient });
+  const erreurMotDePasse = verifierMotDePasse(req.body.motDePasse);
+  if (erreurMotDePasse) return res.status(400).json({ message: erreurMotDePasse });
 
   try {
-    const { nom, prenom, email, telephone } = nettoyer(req.body);
-    const client = await clients.addClient({ nom: nom!, prenom: prenom!, email: email!, telephone }, req.body.motDePasse);
-
-    const utilisateur = { id: client.id, nom: client.nom, prenom: client.prenom, email: client.email, role: "CLIENT" as const };
-    res.status(201).json({ token: creerJeton({ id: client.id, role: "CLIENT" }), utilisateur });
+    // 2) On crée le client, puis on le connecte directement
+    const client = await clients.addClient(nettoyerClient(req.body), req.body.motDePasse);
+    const token = creerJeton({ id: client.id, role: "CLIENT" });
+    const utilisateur = { id: client.id, nom: client.nom, prenom: client.prenom, email: client.email, role: "CLIENT" };
+    res.status(201).json({ token, utilisateur });
   } catch (erreur) {
+    // P2002 : l'e-mail existe déjà (contrainte unique)
     if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002") {
       return res.status(409).json({ message: "Cette adresse e-mail est déjà utilisée." });
     }
@@ -38,16 +42,20 @@ router.post("/connexion", async (req, res) => {
     return res.status(400).json({ message: "E-mail et mot de passe obligatoires." });
   }
 
+  // Le même message dans les deux cas : on ne dit pas si l'e-mail existe
+  const messageRefus = "E-mail ou mot de passe incorrect.";
+
   try {
     const u = await utilisateurs.trouverParEmail(email.trim().toLowerCase());
-    // bcrypt.compare compare le mot de passe saisi avec le hash stocké en base
-    const correct = u !== null && (await bcrypt.compare(motDePasse, u.motDePasseHash));
+    if (!u) return res.status(401).json({ message: messageRefus });
 
-    // Même message dans les deux cas : on ne révèle pas si l'e-mail existe
-    if (!u || !correct) return res.status(401).json({ message: "E-mail ou mot de passe incorrect." });
+    // bcrypt compare le mot de passe tapé avec celui qui est haché dans la base
+    const motDePasseCorrect = await bcrypt.compare(motDePasse, u.motDePasseHash);
+    if (!motDePasseCorrect) return res.status(401).json({ message: messageRefus });
 
+    const token = creerJeton({ id: u.id, role: u.role });
     const utilisateur = { id: u.id, nom: u.nom, prenom: u.prenom, email: u.email, role: u.role };
-    res.json({ token: creerJeton({ id: u.id, role: u.role }), utilisateur });
+    res.json({ token, utilisateur });
   } catch (erreur) {
     console.error(erreur);
     res.status(500).json({ message: "Erreur serveur." });

@@ -15,10 +15,8 @@ const AVEC_DETAILS = {
   client: { select: { utilisateur: { select: { nom: true, prenom: true } } } },
 };
 
-// Filtre pour trouver les réservations qui « tombent » sur un créneau.
-// Deux créneaux se chevauchent si le premier commence avant la fin du deuxième
-// ET se termine après le début du deuxième.
-// On ne compte que les réservations confirmées ou en cours (une réservation annulée ne bloque rien).
+// Filtre : les réservations qui tombent sur un créneau (elles commencent avant la fin et finissent après le début).
+// Une réservation annulée ou terminée ne bloque pas le poste.
 function surLeCreneau(debut: Date, fin: Date) {
   return {
     statut: { in: ["CONFIRMEE" as const, "EN_COURS" as const] },
@@ -39,6 +37,7 @@ export class ReservationRepository {
     });
   }
 
+  // Une seule réservation, ou null si elle n'existe pas
   async getReservationById(id: number) {
     return this.db.reservation.findUnique({ where: { id } });
   }
@@ -55,17 +54,15 @@ export class ReservationRepository {
     });
   }
 
-  // Réserve un poste, sans risque de double réservation.
-  // Tout se passe dans une transaction, et on verrouille d'abord la ligne du poste et celle du client (FOR UPDATE) :
-  // si deux personnes réservent le même poste en même temps, la deuxième attend que la première ait fini,
-  // et la vérification juste après voit alors que le poste est pris.
-  // Renvoie la réservation créée, ou un message d'erreur.
+  // Réserve un poste. Renvoie la réservation créée, ou un message d'erreur.
+  // Si deux personnes réservent en même temps, la deuxième attend grâce au verrou (FOR UPDATE).
   async addReservation(dto: ReservationCreateDto) {
     return this.db.$transaction(async (tx) => {
+      // 1) On verrouille le poste et le client
       await tx.$queryRaw`SELECT id FROM poste WHERE id = ${dto.posteId} FOR UPDATE`;
       await tx.$queryRaw`SELECT id_utilisateur FROM client WHERE id_utilisateur = ${dto.clientId} FOR UPDATE`;
 
-      // Le poste est-il déjà réservé sur ce créneau ?
+      // 2) Le poste est-il déjà réservé sur ce créneau ?
       const reservationsPoste = await tx.reservation.count({
         where: { posteId: dto.posteId, ...surLeCreneau(dto.dateDebut, dto.dateFin) },
       });
@@ -73,7 +70,7 @@ export class ReservationRepository {
         return { reservation: null, erreur: "Ce poste est déjà réservé sur ce créneau." };
       }
 
-      // Le client a-t-il déjà un autre poste sur ce créneau ? (il ne peut pas être sur 2 PC en même temps)
+      // 3) Le client a-t-il déjà un autre poste au même moment ?
       const reservationsClient = await tx.reservation.count({
         where: { clientId: dto.clientId, ...surLeCreneau(dto.dateDebut, dto.dateFin) },
       });
@@ -81,6 +78,7 @@ export class ReservationRepository {
         return { reservation: null, erreur: "Ce client a déjà une réservation sur ce créneau." };
       }
 
+      // 4) Tout est libre : on enregistre
       const reservation = await tx.reservation.create({ data: dto, include: AVEC_DETAILS });
       return { reservation: reservation, erreur: null };
     });

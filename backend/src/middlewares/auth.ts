@@ -25,12 +25,12 @@ export function creerJeton(contenu: JetonContenu): string {
 // Vérifie le jeton envoyé dans l'en-tête « Authorization: Bearer <jeton> »
 export function authentifier(req: Request, res: Response, next: NextFunction) {
   const entete = req.headers.authorization;
-  if (!entete?.startsWith("Bearer ")) {
+  if (!entete || !entete.startsWith("Bearer ")) {
     return res.status(401).json({ message: "Vous devez être connecté." });
   }
   try {
-    const contenu = jwt.verify(entete.slice(7), cleSecrete()) as JetonContenu;
-    res.locals.utilisateur = contenu; // transmis aux middlewares et routes suivants
+    const jeton = entete.replace("Bearer ", "");
+    res.locals.utilisateur = jwt.verify(jeton, cleSecrete()); // gardé pour les routes suivantes
     next();
   } catch {
     return res.status(401).json({ message: "Session expirée, veuillez vous reconnecter." });

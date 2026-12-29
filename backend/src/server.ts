@@ -1,3 +1,4 @@
+// Point de départ du back-end : démarre le serveur
 import "dotenv/config";
 import app from "./app.js";
 

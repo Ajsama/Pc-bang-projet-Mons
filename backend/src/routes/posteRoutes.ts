@@ -1,41 +1,32 @@
-// Routes : écoutent les requêtes HTTP, vérifient les données, appellent le repository
-// (elles jouent le rôle qu'avaient les « handlers » : recevoir la demande et renvoyer la réponse)
+// Routes des postes : elles reçoivent la demande, vérifient les données et appellent le repository
 import { Router, Response } from "express";
 import { Prisma, StatutPoste } from "../generated/prisma/client";
 import { PosteRepository } from "../repositories/posteRepository";
 import { autoriser } from "../middlewares/auth";
+import { lireId } from "../utils/validation";
 
 const router = Router();
 const repo = new PosteRepository();
 
+// Liste des statuts possibles, lue dans le schéma de la base
 const STATUTS = Object.values(StatutPoste);
 
-// Vérifie les données reçues ; renvoie un message d'erreur, ou null si tout est correct
-function verifierPoste(body: any, partiel = false): string | null {
+// Vérifie les données d'un poste : renvoie un message d'erreur, ou null si tout est bon
+function verifierPoste(body: any): string | null {
   const { numero, type, tarifHoraire, statut } = body;
-  if (!partiel || numero !== undefined) {
-    if (!Number.isInteger(numero) || numero <= 0) return "Le numéro doit être un entier positif.";
-  }
-  if (!partiel || type !== undefined) {
-    if (typeof type !== "string" || type.trim() === "") return "Le type est obligatoire.";
-  }
-  if (!partiel || tarifHoraire !== undefined) {
-    if (typeof tarifHoraire !== "number" || tarifHoraire <= 0) return "Le tarif horaire doit être un nombre positif.";
-  }
+  if (!Number.isInteger(numero) || numero <= 0) return "Le numéro doit être un entier positif.";
+  if (typeof type !== "string" || type.trim() === "" || type.length > 30) return "Le type est obligatoire (30 caractères maximum).";
+  if (typeof tarifHoraire !== "number" || tarifHoraire <= 0 || tarifHoraire >= 10000) return "Le tarif horaire doit être un nombre positif.";
   if (statut !== undefined && !STATUTS.includes(statut)) return "Statut inconnu.";
   return null;
 }
 
-// Lit l'identifiant dans l'URL ; renvoie null s'il n'est pas valide
-function lireId(param: unknown): number | null {
-  const id = Number(param);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
-
-// Traduit les erreurs Prisma les plus courantes en réponses HTTP claires
+// Transforme une erreur de la base de données en message clair pour l'utilisateur
 function gererErreur(erreur: unknown, res: Response) {
   if (erreur instanceof Prisma.PrismaClientKnownRequestError) {
+    // P2002 : valeur déjà utilisée (contrainte unique)
     if (erreur.code === "P2002") return res.status(409).json({ message: "Ce numéro de poste existe déjà." });
+    // P2025 : la ligne n'existe pas
     if (erreur.code === "P2025") return res.status(404).json({ message: "Poste introuvable." });
     // P2003 : le poste est encore utilisé par des réservations (clé étrangère)
     if (erreur.code === "P2003") return res.status(409).json({ message: "Ce poste a des réservations : il ne peut pas être supprimé." });
@@ -82,7 +73,7 @@ router.post("/", autoriser("EMPLOYE", "ADMIN"), async (req, res) => {
 router.put("/:id", autoriser("EMPLOYE", "ADMIN"), async (req, res) => {
   const id = lireId(req.params.id);
   if (id === null) return res.status(400).json({ message: "Identifiant invalide." });
-  const message = verifierPoste(req.body, true);
+  const message = verifierPoste(req.body);
   if (message) return res.status(400).json({ message });
   try {
     const { numero, type, tarifHoraire, statut } = req.body;
@@ -92,7 +83,7 @@ router.put("/:id", autoriser("EMPLOYE", "ADMIN"), async (req, res) => {
   }
 });
 
-// DELETE /api/postes/:id : supprimer un poste (administrateur uniquement) (rien à renvoyer : code 204)
+// DELETE /api/postes/:id : supprimer un poste (administrateur seulement). 204 = réussi, rien à renvoyer
 router.delete("/:id", autoriser("ADMIN"), async (req, res) => {
   const id = lireId(req.params.id);
   if (id === null) return res.status(400).json({ message: "Identifiant invalide." });

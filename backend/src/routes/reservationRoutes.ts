@@ -5,6 +5,7 @@ import { ReservationRepository } from "../repositories/reservationRepository";
 import { PosteRepository } from "../repositories/posteRepository";
 import { ClientRepository } from "../repositories/clientRepository";
 import { JetonContenu } from "../middlewares/auth";
+import { lireId } from "../utils/validation";
 
 const router = Router();
 const repo = new ReservationRepository();
@@ -33,15 +34,12 @@ function verifierCreneau(debut: Date | null, fin: Date | null): string | null {
   return null;
 }
 
-function lireId(param: unknown): number | null {
-  const id = Number(param);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
-
+// Un employé ou un administrateur ?
 function estPersonnel(utilisateur: JetonContenu) {
   return utilisateur.role === "EMPLOYE" || utilisateur.role === "ADMIN";
 }
 
+// Transforme une erreur de la base de données en message clair pour l'utilisateur
 function gererErreur(erreur: unknown, res: Response) {
   if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2025") {
     return res.status(404).json({ message: "Réservation introuvable." });
