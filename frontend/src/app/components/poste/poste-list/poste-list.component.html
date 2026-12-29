@@ -4,7 +4,7 @@
     <p class="sous-titre">{{ nombrePostes() }} postes au total</p>
   </div>
   @if (auth.estPersonnel()) {
-    <button type="button" (click)="ouvrirFormulaire()">+ Ajouter un poste</button>
+    <button type="button" (click)="ouvrirFormulaire()">Ajouter un poste</button>
   }
 </section>
 
@@ -21,7 +21,7 @@
   <p class="erreur">{{ erreur() }}</p>
 }
 
-<section class="grille">
+<section class="salle verre">
   @for (poste of postes(); track poste.id) {
     <app-poste-card
       [poste]="poste"

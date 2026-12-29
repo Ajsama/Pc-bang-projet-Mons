@@ -1,4 +1,4 @@
 /* Prénom et nom côte à côte */
 .ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.aide { color: #fca5a5; font-size: 12px; }
-.facultatif { font-size: 12px; opacity: 0.7; }
+.aide { color: var(--rouge); font-size: 13px; }
+.facultatif { font-size: 13px; }

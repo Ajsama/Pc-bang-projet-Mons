@@ -1,49 +1,28 @@
-/* Couleur associée à chaque statut */
-.CONFIRMEE { --couleur: #a855f7; }
-.EN_COURS { --couleur: #22c55e; }
-.TERMINEE { --couleur: #6b7280; }
-.ANNULEE { --couleur: #ef4444; }
-
-.carte {
-  background: var(--fond-carte);
-  border: 1px solid var(--bordure);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
+/* Une ligne : jour et heures, poste, client, statut et bouton */
+.ligne {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.8fr 80px;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
+  padding: 18px 0;
 }
-.carte.ANNULEE, .carte.TERMINEE { opacity: 0.6; }
+:host:not(:first-child) { display: block; border-top: 1px solid var(--trait); }
 
-/* Le poste réservé, dans un petit « écran » éclairé comme sur le plan de salle */
-.poste {
-  width: 84px;
-  height: 64px;
-  border-radius: 10px;
-  border: 2px solid var(--couleur);
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--couleur) 30%, transparent), transparent 75%), #0b0d13;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.numero { font-weight: 800; color: var(--couleur); }
-.type { font-size: 10px; color: var(--texte-secondaire); text-transform: uppercase; letter-spacing: 1px; }
+p { margin: 0; }
+.jour { font-size: 19px; font-weight: 450; }
+.jour::first-letter { text-transform: uppercase; }
+.detail { color: var(--texte-secondaire); font-size: 14px; }
 
-.details { flex: 1; min-width: 0; }
-.details p { margin: 0; }
-.jour { font-weight: 700; text-transform: capitalize; }
-.horaire { font-size: 15px; }
-.meta, .client { font-size: 13px; color: var(--texte-secondaire); margin-top: 2px !important; }
+.bouton { text-align: right; }
 
-.droite { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.statut { font-size: 12px; font-weight: 700; color: var(--couleur); }
-.droite button { padding: 6px 12px; font-size: 13px; }
+.CONFIRMEE .statut { color: var(--bleu); }
+.EN_COURS .statut { color: var(--ambre); }
+.TERMINEE, .ANNULEE { color: var(--texte-secondaire); }
 
-/* Téléphone : on resserre pour garder les heures sur une seule ligne */
-@media (max-width: 700px) {
-  .carte { gap: 10px; padding: 12px; }
-  .poste { width: 72px; }
-  .horaire { font-size: 14px; }
+/* Téléphone : le jour et le poste à gauche, le statut et le bouton à droite */
+@media (max-width: 900px) {
+  .ligne { grid-template-columns: 1fr auto; gap: 6px 16px; }
+  .quand, .poste, .client { grid-column: 1; }
+  .statut { grid-column: 2; grid-row: 1; text-align: right; }
+  .bouton { grid-column: 2; grid-row: 2; }
 }

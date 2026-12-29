@@ -15,9 +15,6 @@ export class ClientCardComponent {
   edit = output<number>();
   delete = output<number>();
 
-  // Initiales affichées dans la pastille (ex. « Lucas Dupont » → « LD »)
-  initiales = computed(() => (this.client().prenom[0] + this.client().nom[0]).toUpperCase());
-
   // Date d'inscription au format belge (ex. 24/11/2026)
   inscription = computed(() => new Date(this.client().createdAt).toLocaleDateString('fr-BE'));
 }

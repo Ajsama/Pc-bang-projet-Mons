@@ -1,5 +1,8 @@
+<!-- Image de fond, plus sombre quand on est connecté -->
+<div class="decor" [class.sombre]="auth.estConnecte()"></div>
+
 <header class="barre">
-  <span class="logo">PC Bang <strong>Manager</strong></span>
+  <span class="logo">PC Bang Manager</span>
 
   @if (auth.estConnecte()) {
     <nav>
@@ -13,9 +16,11 @@
     </nav>
 
     <div class="profil">
-      <span class="nom">{{ auth.utilisateur()!.prenom }} {{ auth.utilisateur()!.nom }}</span>
-      <span class="role {{ auth.utilisateur()!.role }}">{{ libelleRole() }}</span>
-      <button type="button" class="secondaire" (click)="auth.deconnexion()">Déconnexion</button>
+      <span class="identite">
+        <span class="nom">{{ auth.utilisateur()!.prenom }} {{ auth.utilisateur()!.nom }}</span>
+        <span class="role">{{ libelleRole() }}</span>
+      </span>
+      <button type="button" class="discret" (click)="auth.deconnexion()">Déconnexion</button>
     </div>
   }
 </header>

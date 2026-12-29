@@ -3,7 +3,7 @@
     <h1>Clients</h1>
     <p class="sous-titre">{{ nombreClients() }} clients inscrits</p>
   </div>
-  <button type="button" (click)="ouvrirFormulaire()">+ Ajouter un client</button>
+  <button type="button" (click)="ouvrirFormulaire()">Ajouter un client</button>
 </section>
 
 <input
@@ -18,7 +18,7 @@
   <p class="erreur">{{ erreur() }}</p>
 }
 
-<section class="grille">
+<section class="liste verre">
   @for (client of clientsFiltres(); track client.id) {
     <app-client-card
       [client]="client"

@@ -1,27 +1,20 @@
-<article class="carte {{ poste().statut }}">
-  <div class="ecran">
-    <span class="numero">{{ poste().numero }}</span>
-  </div>
+<article class="{{ poste().statut }}">
+  <div class="ecran">{{ poste().numero }}</div>
+  <div class="pied"></div>
 
   <div class="infos">
-    <div class="ligne">
-      <span class="nom">PC {{ poste().numero }}</span>
-      <span class="type">{{ poste().type }}</span>
-    </div>
-    <div class="ligne">
-      <span class="statut"><span class="pastille"></span>{{ libelleStatut() }}</span>
-      <span class="tarif">{{ prix() }} / h</span>
-    </div>
+    <p class="statut">{{ libelleStatut() }}</p>
+    <p class="detail">{{ poste().type }}, {{ prix() }}&nbsp;/&nbsp;h</p>
   </div>
 
   <!-- Boutons visibles selon le rôle : modifier (personnel), supprimer (administrateur) -->
   @if (peutModifier() || peutSupprimer()) {
     <div class="actions">
       @if (peutModifier()) {
-        <button type="button" class="secondaire" (click)="edit.emit(poste().id)">Modifier</button>
+        <button type="button" class="discret" (click)="edit.emit(poste().id)">Modifier</button>
       }
       @if (peutSupprimer()) {
-        <button type="button" class="danger" (click)="delete.emit(poste().id)">Supprimer</button>
+        <button type="button" class="discret danger" (click)="delete.emit(poste().id)">Supprimer</button>
       }
     </div>
   }

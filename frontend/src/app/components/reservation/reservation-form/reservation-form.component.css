@@ -1,33 +1,31 @@
 /* Fenêtre un peu plus large que les autres formulaires */
-.fenetre { width: 520px; }
+.fenetre { width: 540px; }
 
 /* Jour, heure et durée côte à côte */
 .ligne { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
 
-/* Postes libres : on clique sur celui qu'on veut */
+/* Postes libres : on clique sur celui qu'on veut, il s'allume */
 .postes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-  max-height: 220px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  max-height: 240px;
   overflow-y: auto;
 }
 .poste {
-  background: var(--fond);
-  border: 1px solid var(--bordure);
+  background: rgba(165, 211, 228, 0.12);
+  border-color: rgba(165, 211, 228, 0.4);
   color: var(--texte);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
   padding: 10px 6px;
+  font-size: 13px;
   font-weight: 400;
-  font-size: 12px;
 }
-.poste strong { font-size: 15px; }
-.poste span { color: var(--texte-secondaire); }
-.poste.choisi { border-color: #a855f7; background: rgba(168, 85, 247, 0.15); }
-.vide { color: var(--texte-secondaire); font-size: 14px; margin: 0; }
+.poste:hover { background: rgba(165, 211, 228, 0.22); }
+.poste strong { font-size: 17px; font-weight: 500; }
+.poste.choisi { background: linear-gradient(#f6c58f, #d98f4c); border-color: #f6c58f; color: #2b1705; }
 
 /* Téléphone : le jour prend toute la largeur, l'heure et la durée sont en dessous */
 @media (max-width: 700px) {
