@@ -19,15 +19,12 @@ button[type='submit'] { margin-top: 6px; padding: 10px; font-size: 15px; }
 .lien { margin: 18px 0 0; text-align: center; color: var(--texte-secondaire); font-size: 14px; }
 .lien a { color: #d8b4fe; }
 
-.erreur {
-  background: #451a1a;
-  border: 1px solid #ef4444;
-  color: #fecaca;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  margin: 0 0 14px;
-}
 .ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ligne label { min-width: 0; }
 .facultatif, .aide { font-size: 12px; opacity: 0.75; }
+
+/* Téléphone : moins d'espace perdu autour du formulaire */
+@media (max-width: 700px) {
+  :host { padding-top: 8px; }
+  .carte { padding: 20px; }
+}

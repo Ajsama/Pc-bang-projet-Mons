@@ -38,3 +38,9 @@
 
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1; padding: 7px 8px; font-size: 13px; }
+
+/* Téléphone : la carte est étroite, on met les éléments l'un sous l'autre */
+@media (max-width: 700px) {
+  .ligne { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .actions { flex-direction: column; }
+}

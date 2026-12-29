@@ -1,10 +1,11 @@
-/* Thème global de l'application */
+/* Styles communs à toute l'application */
 :root {
   --fond: #0f1117;
   --fond-carte: #181b24;
   --bordure: #2a2f3d;
   --texte: #e8eaf0;
   --texte-secondaire: #9aa1b2;
+  color-scheme: dark; /* calendrier et listes du navigateur en version sombre */
 }
 
 * { box-sizing: border-box; }
@@ -37,4 +38,51 @@ input, select {
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 14px;
+  min-width: 0;
+}
+
+/* Message d'erreur */
+.erreur {
+  background: #451a1a;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* Fenêtre des formulaires, au milieu de l'écran, avec un fond sombre derrière */
+.fond {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+.fenetre {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto; /* si le formulaire est plus grand que l'écran, on peut le faire défiler */
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  padding: 24px;
+  z-index: 11;
+}
+.fenetre h2 { margin: 0 0 16px; font-size: 20px; }
+.fenetre form { display: flex; flex-direction: column; gap: 14px; }
+.fenetre label { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texte-secondaire); }
+.fenetre .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/* Téléphone : boutons et champs plus grands, faciles à toucher */
+@media (max-width: 700px) {
+  button { min-height: 44px; }
+  input, select { min-height: 44px; font-size: 16px; } /* 16px évite le zoom automatique sur iPhone */
+  .fenetre { padding: 18px; }
+  .fenetre .actions button { flex: 1; }
 }

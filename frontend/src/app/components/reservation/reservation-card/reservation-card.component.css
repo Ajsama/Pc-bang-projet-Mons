@@ -40,3 +40,10 @@
 .droite { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .statut { font-size: 12px; font-weight: 700; color: var(--couleur); }
 .droite button { padding: 6px 12px; font-size: 13px; }
+
+/* Téléphone : on resserre pour garder les heures sur une seule ligne */
+@media (max-width: 700px) {
+  .carte { gap: 10px; padding: 12px; }
+  .poste { width: 72px; }
+  .horaire { font-size: 14px; }
+}

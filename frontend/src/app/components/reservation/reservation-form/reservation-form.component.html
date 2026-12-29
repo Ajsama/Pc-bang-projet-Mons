@@ -21,7 +21,7 @@
     }
 
     <div class="ligne">
-      <label>
+      <label class="jour">
         Jour
         <input type="date" formControlName="date" [min]="aujourdhui" (change)="reinitialiserPostes()" />
       </label>
@@ -54,7 +54,7 @@
           >
             <strong>PC {{ poste.numero }}</strong>
             <span>{{ poste.type }}</span>
-            <span>{{ prixEstime(poste) }} €</span>
+            <span>{{ prixEstime(poste) }}</span>
           </button>
         } @empty {
           <p class="vide">Aucun poste libre sur ce créneau.</p>

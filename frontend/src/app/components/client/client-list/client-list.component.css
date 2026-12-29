@@ -18,10 +18,9 @@ h1 { margin: 0; font-size: 28px; }
 }
 .vide { color: var(--texte-secondaire); }
 
-.erreur {
-  background: #451a1a;
-  border: 1px solid #ef4444;
-  color: #fecaca;
-  padding: 12px 16px;
-  border-radius: 8px;
+/* Téléphone : une carte par ligne */
+@media (max-width: 700px) {
+  .grille { grid-template-columns: 1fr; }
+  .recherche { max-width: none; margin-bottom: 16px; }
+  .entete button { width: 100%; }
 }
