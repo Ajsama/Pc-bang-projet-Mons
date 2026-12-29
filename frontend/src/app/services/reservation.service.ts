@@ -1,4 +1,4 @@
-// Service Angular : point de passage vers l'API des réservations. Il ne fait que déléguer.
+// Service des réservations : envoie les demandes à l'API
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -22,10 +22,12 @@ export class ReservationService {
     );
   }
 
+  // Réserver un poste
   addReservation(dto: ReservationCreateDto): Promise<Reservation> {
     return firstValueFrom(this.http.post<Reservation>(this.apiUrl, dto));
   }
 
+  // Annuler une réservation
   annulerReservation(id: number): Promise<Reservation> {
     return firstValueFrom(this.http.patch<Reservation>(`${this.apiUrl}/${id}/annuler`, {}));
   }

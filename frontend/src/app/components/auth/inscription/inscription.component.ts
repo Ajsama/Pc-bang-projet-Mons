@@ -27,18 +27,25 @@ export class InscriptionComponent {
     confirmation: ['', Validators.required],
   });
 
+  // Bouton « Créer mon compte »
   async onSubmit() {
     if (this.form.invalid) return;
-    const { confirmation, telephone, ...valeurs } = this.form.getRawValue();
+    const valeurs = this.form.getRawValue();
 
-    if (valeurs.motDePasse !== confirmation) {
+    if (valeurs.motDePasse !== valeurs.confirmation) {
       this.erreur.set('Les deux mots de passe ne correspondent pas.');
       return;
     }
 
-    this.enCours.set(true);
+    this.enCours.set(true); // désactive le bouton pendant l'envoi
     try {
-      await this.auth.inscription({ ...valeurs, telephone: telephone || null });
+      await this.auth.inscription({
+        prenom: valeurs.prenom,
+        nom: valeurs.nom,
+        email: valeurs.email,
+        telephone: valeurs.telephone || null, // champ vide → pas de téléphone
+        motDePasse: valeurs.motDePasse,
+      });
       this.router.navigate(['/postes']);
     } catch (e: any) {
       // Message renvoyé par l'API (ex. mot de passe trop faible, e-mail déjà utilisé)

@@ -23,9 +23,11 @@ export class ReservationListComponent implements OnInit {
 
   // À venir : confirmées ou en cours, pas encore terminées
   aVenir = computed(() =>
-    this.reservations().filter(
-      (r) => (r.statut === 'CONFIRMEE' || r.statut === 'EN_COURS') && new Date(r.dateFin) > new Date(),
-    ),
+    this.reservations().filter((r) => {
+      const active = r.statut === 'CONFIRMEE' || r.statut === 'EN_COURS';
+      const pasEncorePassee = new Date(r.dateFin) > new Date();
+      return active && pasEncorePassee;
+    }),
   );
   // Historique : tout le reste, du plus récent au plus ancien
   historique = computed(() =>
@@ -34,10 +36,12 @@ export class ReservationListComponent implements OnInit {
       .reverse(),
   );
 
+  // Se lance quand la page s'ouvre
   ngOnInit() {
     this.chargerReservations();
   }
 
+  // Demande la liste des réservations à l'API
   async chargerReservations() {
     try {
       this.reservations.set(await this.reservationService.getReservations());
@@ -59,6 +63,7 @@ export class ReservationListComponent implements OnInit {
     }
   }
 
+  // Le formulaire a enregistré : on recharge la liste et on ferme
   onSauvegarde() {
     this.chargerReservations();
     this.afficherFormulaire.set(false);

@@ -1,6 +1,7 @@
 // Carte d'un poste (composant enfant) : affiche un poste et prévient le parent quand on clique
 import { Component, computed, input, output } from '@angular/core';
-import { Poste, STATUTS } from '../../../models/poste.model';
+import { LIBELLES_POSTE, Poste } from '../../../models/poste.model';
+import { formaterPrix } from '../../../utils/prix';
 
 @Component({
   selector: 'app-poste-card',
@@ -17,10 +18,9 @@ export class PosteCardComponent {
   edit = output<number>();
   delete = output<number>();
 
-  libelleStatut = computed(
-    () => STATUTS.find((s) => s.valeur === this.poste().statut)?.libelle ?? this.poste().statut,
-  );
+  // Texte affiché pour le statut (ex. HORS_SERVICE → « Hors service »)
+  libelleStatut = computed(() => LIBELLES_POSTE[this.poste().statut]);
 
-  // Affiche le tarif au format belge : "3.5" → « 3,50 € »
-  prix = computed(() => Number(this.poste().tarifHoraire).toFixed(2).replace('.', ',') + ' €');
+  // Tarif d'une heure (ex. « 3,50 € »)
+  prix = computed(() => formaterPrix(Number(this.poste().tarifHoraire)));
 }

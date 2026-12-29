@@ -1,6 +1,7 @@
 // Carte d'une réservation (composant enfant) : affiche un créneau et prévient le parent si on annule
 import { Component, computed, input, output } from '@angular/core';
 import { LIBELLES_STATUTS, Reservation } from '../../../models/reservation.model';
+import { formaterPrix } from '../../../utils/prix';
 
 @Component({
   selector: 'app-reservation-card',
@@ -15,6 +16,7 @@ export class ReservationCardComponent {
   // enfant → parent, avec l'id de la réservation
   annuler = output<number>();
 
+  // Texte affiché pour le statut (ex. CONFIRMEE → « Confirmée »)
   libelleStatut = computed(() => LIBELLES_STATUTS[this.reservation().statut]);
 
   // Le jour, ex. « jeu. 24/12 »
@@ -33,13 +35,16 @@ export class ReservationCardComponent {
   });
 
   // Prix estimé = tarif horaire du poste x durée
-  prix = computed(() => (Number(this.reservation().poste.tarifHoraire) * this.duree()).toFixed(2));
+  prix = computed(() => formaterPrix(Number(this.reservation().poste.tarifHoraire) * this.duree()));
 
   // On peut annuler seulement une réservation confirmée qui n'est pas encore passée
-  annulable = computed(
-    () => this.reservation().statut === 'CONFIRMEE' && new Date(this.reservation().dateFin) > new Date(),
-  );
+  annulable = computed(() => {
+    const confirmee = this.reservation().statut === 'CONFIRMEE';
+    const pasEncorePassee = new Date(this.reservation().dateFin) > new Date();
+    return confirmee && pasEncorePassee;
+  });
 
+  // Affiche seulement l'heure d'une date (ex. « 14:00 »)
   private heure(date: string) {
     return new Date(date).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
   }

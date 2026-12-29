@@ -7,6 +7,7 @@ import { AuthService } from '../../../services/auth.service';
 import { Poste } from '../../../models/poste.model';
 import { Client } from '../../../models/client.model';
 import { Reservation } from '../../../models/reservation.model';
+import { formaterPrix } from '../../../utils/prix';
 
 @Component({
   selector: 'app-reservation-form',
@@ -40,6 +41,7 @@ export class ReservationFormComponent implements OnInit {
     clientId: [0], // utilisé seulement par le personnel
   });
 
+  // Se lance quand le formulaire s'ouvre
   async ngOnInit() {
     // Le personnel réserve pour un client : on charge la liste des clients
     if (this.auth.estPersonnel()) {
@@ -72,10 +74,12 @@ export class ReservationFormComponent implements OnInit {
     }
   }
 
+  // Prix estimé = tarif horaire x durée choisie
   prixEstime(poste: Poste) {
-    return (Number(poste.tarifHoraire) * this.form.controls.duree.value).toFixed(2);
+    return formaterPrix(Number(poste.tarifHoraire) * this.form.controls.duree.value);
   }
 
+  // Bouton « Réserver » : envoie la réservation à l'API
   async onSubmit() {
     const poste = this.posteChoisi();
     if (this.form.invalid || !poste) return;

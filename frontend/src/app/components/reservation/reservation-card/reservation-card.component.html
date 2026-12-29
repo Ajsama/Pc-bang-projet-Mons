@@ -7,7 +7,7 @@
   <div class="details">
     <p class="jour">{{ jour() }}</p>
     <p class="horaire">{{ horaire() }}</p>
-    <p class="meta">{{ duree() }} h pour {{ prix() }} €</p>
+    <p class="meta">{{ duree() }} h pour {{ prix() }}</p>
     @if (afficherClient()) {
       <p class="client">{{ reservation().client.utilisateur.prenom }} {{ reservation().client.utilisateur.nom }}</p>
     }

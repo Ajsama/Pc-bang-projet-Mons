@@ -24,17 +24,20 @@ export class PosteListComponent implements OnInit {
 
   // Signals calculés : se recalculent tout seuls quand la liste change
   nombrePostes = computed(() => this.postes().length);
+  // Nombre de postes pour chaque statut (disponible, occupé…)
   compteurs = computed(() =>
-    STATUTS.map((s) => ({
-      ...s,
-      total: this.postes().filter((p) => p.statut === s.valeur).length,
-    })),
+    STATUTS.map((statut) => {
+      const postesDuStatut = this.postes().filter((p) => p.statut === statut.valeur);
+      return { valeur: statut.valeur, libelle: statut.libelle, total: postesDuStatut.length };
+    }),
   );
 
+  // Se lance quand la page s'ouvre
   ngOnInit() {
     this.chargerPostes();
   }
 
+  // Demande la liste des postes à l'API
   async chargerPostes() {
     try {
       this.postes.set(await this.posteService.getPostes());
@@ -59,13 +62,14 @@ export class PosteListComponent implements OnInit {
 
   // Bouton « Supprimer » d'une carte
   async supprimerPoste(id: number) {
-    if (!confirm('Supprimer ce poste ?')) return; // sécurité utilisateur
+    if (!confirm('Supprimer ce poste ?')) return; // on demande une confirmation
     try {
       await this.posteService.deletePoste(id);
       // On enlève le poste de la liste sans tout recharger
       this.postes.set(this.postes().filter((p) => p.id !== id));
-    } catch {
-      this.erreur.set('Impossible de supprimer ce poste.');
+    } catch (e: any) {
+      // Message de l'API (ex. le poste a encore des réservations)
+      this.erreur.set(e.error?.message ?? 'Impossible de supprimer ce poste.');
     }
   }
 
@@ -75,6 +79,7 @@ export class PosteListComponent implements OnInit {
     this.fermerFormulaire();
   }
 
+  // Ferme la fenêtre du formulaire
   fermerFormulaire() {
     this.afficherFormulaire.set(false);
     this.posteSelectionne.set(null);

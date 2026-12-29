@@ -1,21 +1,24 @@
-// Intercepteur : ajoute automatiquement le jeton à CHAQUE requête envoyée à l'API
+// Intercepteur : passe sur toutes les requêtes envoyées à l'API pour y ajouter le jeton
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
+export const authInterceptor: HttpInterceptorFn = (requete, next) => {
   const auth = inject(AuthService);
   const token = auth.getToken();
 
-  // On copie la requête en ajoutant l'en-tête « Authorization: Bearer <jeton> »
-  const requete = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  // Pas connecté : on laisse passer la requête sans la changer
+  if (!token) return next(requete);
 
-  return next(requete).pipe(
+  // Connecté : on ajoute l'en-tête « Authorization: Bearer <jeton> »
+  const requeteAvecJeton = requete.clone({ setHeaders: { Authorization: 'Bearer ' + token } });
+
+  return next(requeteAvecJeton).pipe(
     catchError((erreur: HttpErrorResponse) => {
-      // Jeton expiré ou invalide : on déconnecte l'utilisateur
-      if (erreur.status === 401 && token) auth.deconnexion();
-      return throwError(() => erreur);
+      // 401 : le jeton n'est plus valable, on déconnecte
+      if (erreur.status === 401) auth.deconnexion();
+      return throwError(() => erreur); // on renvoie l'erreur au composant
     }),
   );
 };

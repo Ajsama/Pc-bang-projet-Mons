@@ -31,6 +31,7 @@ export class ClientFormComponent implements OnInit {
     telephone: [''],
   });
 
+  // Se lance quand le formulaire s'ouvre
   ngOnInit() {
     // En mode modification, on pré-remplit les champs avec les valeurs existantes
     const client = this.clientAModifier();
@@ -44,8 +45,9 @@ export class ClientFormComponent implements OnInit {
     }
   }
 
+  // Bouton « Enregistrer » : modifie ou ajoute, selon le mode
   async onSubmit() {
-    if (this.form.invalid) return; // garde : on n'envoie rien si le formulaire est invalide
+    if (this.form.invalid) return; // formulaire mal rempli : on n'envoie rien
 
     const values = this.form.getRawValue();
     const dto = { ...values, telephone: values.telephone || null }; // champ vide → pas de téléphone

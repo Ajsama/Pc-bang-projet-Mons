@@ -1,3 +1,4 @@
+// Liste des pages : quelle adresse ouvre quel composant, et qui y a droit
 import { Routes } from '@angular/router';
 import { PosteListComponent } from './components/poste/poste-list/poste-list.component';
 import { ClientListComponent } from './components/client/client-list/client-list.component';

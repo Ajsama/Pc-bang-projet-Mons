@@ -1,3 +1,4 @@
+// Composant principal : la barre du haut (menu, profil) et la page ouverte en dessous
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
@@ -14,7 +15,8 @@ export class App {
 
   // Libellé du rôle affiché dans la barre du haut (ex. « Administrateur »)
   libelleRole = computed(() => {
-    const role = this.auth.utilisateur()?.role;
-    return role ? LIBELLES_ROLES[role] : '';
+    const utilisateur = this.auth.utilisateur();
+    if (!utilisateur) return '';
+    return LIBELLES_ROLES[utilisateur.role];
   });
 }

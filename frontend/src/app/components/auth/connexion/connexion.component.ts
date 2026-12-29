@@ -23,14 +23,16 @@ export class ConnexionComponent {
     motDePasse: ['', Validators.required],
   });
 
+  // Bouton « Se connecter »
   async onSubmit() {
     if (this.form.invalid) return;
-    this.enCours.set(true);
+    this.enCours.set(true); // désactive le bouton pendant l'envoi
     const { email, motDePasse } = this.form.getRawValue();
     try {
       await this.auth.connexion(email, motDePasse);
       this.router.navigate(['/postes']);
     } catch (e: any) {
+      // Message renvoyé par l'API
       this.erreur.set(e.error?.message ?? 'Connexion impossible.');
     } finally {
       this.enCours.set(false);

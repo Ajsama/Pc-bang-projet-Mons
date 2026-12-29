@@ -21,7 +21,15 @@ export interface PosteCreateDto {
 // Modification : les mêmes champs, tous optionnels
 export type PosteUpdateDto = Partial<PosteCreateDto>;
 
-// Libellés affichés pour chaque statut
+// Texte affiché pour chaque statut
+export const LIBELLES_POSTE: Record<StatutPoste, string> = {
+  DISPONIBLE: 'Disponible',
+  OCCUPE: 'Occupé',
+  MAINTENANCE: 'Maintenance',
+  HORS_SERVICE: 'Hors service',
+};
+
+// La même chose sous forme de liste, pour le menu déroulant du formulaire et les compteurs
 export const STATUTS: { valeur: StatutPoste; libelle: string }[] = [
   { valeur: 'DISPONIBLE', libelle: 'Disponible' },
   { valeur: 'OCCUPE', libelle: 'Occupé' },

@@ -32,6 +32,7 @@ export class PosteFormComponent implements OnInit {
     statut: ['DISPONIBLE', Validators.required],
   });
 
+  // Se lance quand le formulaire s'ouvre
   ngOnInit() {
     // En mode modification, on pré-remplit les champs avec les valeurs existantes
     const poste = this.posteAModifier();
@@ -45,8 +46,9 @@ export class PosteFormComponent implements OnInit {
     }
   }
 
+  // Bouton « Enregistrer » : modifie ou ajoute, selon le mode
   async onSubmit() {
-    if (this.form.invalid) return; // garde : on n'envoie rien si le formulaire est invalide
+    if (this.form.invalid) return; // formulaire mal rempli : on n'envoie rien
 
     const values = this.form.getRawValue();
     const poste = this.posteAModifier();

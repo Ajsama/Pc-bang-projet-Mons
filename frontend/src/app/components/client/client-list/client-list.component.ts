@@ -23,18 +23,21 @@ export class ClientListComponent implements OnInit {
 
   // Signals calculés : se recalculent tout seuls quand la liste ou la recherche change
   nombreClients = computed(() => this.clients().length);
+  // Recherche : garde les clients dont le prénom, le nom ou l'e-mail contient le texte tapé
   clientsFiltres = computed(() => {
     const texte = this.recherche().trim().toLowerCase();
-    if (!texte) return this.clients();
-    return this.clients().filter((c) =>
-      `${c.prenom} ${c.nom} ${c.email}`.toLowerCase().includes(texte),
-    );
+    return this.clients().filter((c) => {
+      const infos = c.prenom + ' ' + c.nom + ' ' + c.email;
+      return infos.toLowerCase().includes(texte);
+    });
   });
 
+  // Se lance quand la page s'ouvre
   ngOnInit() {
     this.chargerClients();
   }
 
+  // Demande la liste des clients à l'API
   async chargerClients() {
     try {
       this.clients.set(await this.clientService.getClients());
@@ -59,7 +62,7 @@ export class ClientListComponent implements OnInit {
 
   // Bouton « Supprimer » d'une carte
   async supprimerClient(id: number) {
-    if (!confirm('Supprimer ce client ?')) return; // sécurité utilisateur
+    if (!confirm('Supprimer ce client ?')) return; // on demande une confirmation
     try {
       await this.clientService.deleteClient(id);
       // On enlève le client de la liste sans tout recharger
@@ -75,6 +78,7 @@ export class ClientListComponent implements OnInit {
     this.fermerFormulaire();
   }
 
+  // Ferme la fenêtre du formulaire
   fermerFormulaire() {
     this.afficherFormulaire.set(false);
     this.clientSelectionne.set(null);
